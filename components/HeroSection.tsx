@@ -14,33 +14,6 @@ export default function HeroSection() {
   const ctaRef = useRef<HTMLDivElement>(null);
   const scrollHintRef = useRef<HTMLDivElement>(null);
   const overlayRef = useRef<HTMLDivElement>(null);
-  const torchRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const section = containerRef.current;
-    const torch = torchRef.current;
-    if (!section || !torch) return;
-    torch.style.setProperty("--mx", `${section.offsetWidth / 2}px`);
-    torch.style.setProperty("--my", `${section.offsetHeight / 2}px`);
-
-    let raf: number | null = null;
-    const onMove = (e: MouseEvent) => {
-      const rect = section.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
-      if (raf) cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(() => {
-        torch.style.setProperty("--mx", `${x}px`);
-        torch.style.setProperty("--my", `${y}px`);
-      });
-    };
-    section.addEventListener("mousemove", onMove);
-    return () => {
-      section.removeEventListener("mousemove", onMove);
-      if (raf) cancelAnimationFrame(raf);
-    };
-  }, []);
-
   useEffect(() => {
     const ctx = gsap.context(() => {
       const tl = gsap.timeline({ delay: 0.3 });
@@ -109,32 +82,19 @@ export default function HeroSection() {
       >
         <div
           className="absolute inset-0"
-          style={{ background: "linear-gradient(to top, rgba(30,23,18,0.5) 0%, rgba(30,23,18,0.12) 55%, transparent 100%)" }}
+          style={{ background: "linear-gradient(to top, rgba(30,23,18,0.85) 0%, rgba(30,23,18,0.2) 60%, transparent 100%)" }}
         />
       </div>
-
-      {/* Torch veil — sits above image and text, mask cuts a soft hole around cursor */}
-      <div
-        ref={torchRef}
-        className="hero-torch absolute inset-0 z-20 pointer-events-none"
-        style={{
-          background: "rgba(20, 15, 11, 0.7)",
-          WebkitMaskImage:
-            "radial-gradient(circle 240px at var(--mx, 50%) var(--my, 50%), transparent 0%, transparent 12%, rgba(0,0,0,0.55) 55%, black 100%)",
-          maskImage:
-            "radial-gradient(circle 240px at var(--mx, 50%) var(--my, 50%), transparent 0%, transparent 12%, rgba(0,0,0,0.55) 55%, black 100%)",
-        }}
-      />
 
       {/* Wipe overlay (intro) */}
       <div
         ref={overlayRef}
-        className="absolute inset-0 z-40"
+        className="absolute inset-0 z-10"
         style={{ background: "var(--parchment)" }}
       />
 
-      {/* Content (sits under torch veil) */}
-      <div className="relative z-10 w-full px-8 md:px-14 pb-20 md:pb-28">
+      {/* Content */}
+      <div className="relative z-20 w-full px-8 md:px-14 pb-20 md:pb-28">
         <div className="max-w-6xl">
           <div
             ref={line1Ref}
@@ -203,7 +163,7 @@ export default function HeroSection() {
       {/* Scroll hint */}
       <div
         ref={scrollHintRef}
-        className="absolute bottom-8 left-1/2 -translate-x-1/2 z-30 flex flex-col items-center gap-2"
+        className="absolute bottom-8 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-2"
         style={{ opacity: 0 }}
       >
         <span className="text-[10px] uppercase tracking-[0.25em]" style={{ color: "var(--bone)", opacity: 0.4 }}>

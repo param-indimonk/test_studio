@@ -103,13 +103,6 @@ h1, h2, h3 {
   clip-path: inset(0 100% 0 0);
 }
 
-/* Hero torch — disabled on touch devices (no real cursor to follow) */
-@media (hover: none) {
-  .hero-torch {
-    display: none;
-  }
-}
-
 /* Gold sweep line across image on hover */
 .gold-sweep {
   position: absolute;

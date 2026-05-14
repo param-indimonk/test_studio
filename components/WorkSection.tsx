@@ -116,14 +116,11 @@ export default function WorkSection() {
 function ChapterDivider() {
   return (
     <div className="flex items-center justify-center py-20 md:py-28">
-      <div className="w-16 h-px" style={{ background: "var(--gold)", opacity: 0.5 }} />
-      <span
-        className="mx-6 text-[9px] uppercase tracking-[0.5em]"
-        style={{ color: "var(--gold)" }}
-      >
+      <div className="w-16 h-px" style={{ background: "var(--gold)", opacity: 0.45 }} />
+      <span className="mx-6 text-[9px] uppercase tracking-[0.5em]" style={{ color: "var(--gold)" }}>
         ·
       </span>
-      <div className="w-16 h-px" style={{ background: "var(--gold)", opacity: 0.5 }} />
+      <div className="w-16 h-px" style={{ background: "var(--gold)", opacity: 0.45 }} />
     </div>
   );
 }
@@ -161,47 +158,44 @@ function ShowcaseStrip({
   }, []);
 
   return (
-    <div className="px-6 md:px-14">
-      <div className="max-w-7xl mx-auto pt-24 md:pt-36">
-        <div
-          ref={headerRef}
-          className="flex items-end justify-between mb-20 md:mb-28 gap-8 flex-wrap"
-        >
-          <div>
-            <div data-anim className="flex items-center gap-4 mb-6">
-              <div className="divider-gold" />
-              <span
-                className="text-[10px] uppercase tracking-[0.4em]"
-                style={{ color: "var(--gold)" }}
-              >
-                {eyebrow} · Chapter {chapter}
-              </span>
-            </div>
-            <h2
-              data-anim
-              className="font-display"
-              style={{
-                fontSize: "clamp(2.6rem, 6.2vw, 5.4rem)",
-                lineHeight: 0.98,
-                fontWeight: 300,
-              }}
-            >
-              {heading[0]}
-              <br />
-              <em style={{ color: "var(--umber)" }}>{heading[1]}.</em>
-            </h2>
-          </div>
+    <div>
+      {/* Section header — padded */}
+      <div className="px-8 md:px-14">
+        <div className="max-w-7xl mx-auto pt-24 md:pt-36">
           <div
-            data-anim
-            className="text-[10px] uppercase tracking-[0.3em] self-end"
-            style={{ color: "var(--umber)", opacity: 0.55 }}
+            ref={headerRef}
+            className="flex items-end justify-between mb-20 md:mb-28 gap-8 flex-wrap"
           >
-            {projects.length} works · 2023 — 2025
+            <div>
+              <div data-anim className="flex items-center gap-4 mb-6">
+                <div className="divider-gold" />
+                <span className="text-[10px] uppercase tracking-[0.4em]" style={{ color: "var(--gold)" }}>
+                  {eyebrow} · Chapter {chapter}
+                </span>
+              </div>
+              <h2
+                data-anim
+                className="font-display"
+                style={{ fontSize: "clamp(2.6rem, 6.2vw, 5.4rem)", lineHeight: 0.98, fontWeight: 300 }}
+              >
+                {heading[0]}
+                <br />
+                <em style={{ color: "var(--umber)" }}>{heading[1]}.</em>
+              </h2>
+            </div>
+            <div
+              data-anim
+              className="text-[10px] uppercase tracking-[0.3em] self-end"
+              style={{ color: "var(--umber)", opacity: 0.5 }}
+            >
+              {projects.length} works · 2023 — 2025
+            </div>
           </div>
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto">
+      {/* Slides — full viewport width so image bleeds to edge */}
+      <div>
         {projects.map((p, i) => (
           <ProjectSlide
             key={p.id}
@@ -228,259 +222,213 @@ function ProjectSlide({
   total: number;
 }) {
   const slideRef = useRef<HTMLDivElement>(null);
-  const stageRef = useRef<HTMLDivElement>(null);
-  const rafRef = useRef<number | null>(null);
-
-  const idleRX = flipped ? 5 : -5;
-  const idleRY = flipped ? -8 : 8;
 
   useEffect(() => {
-    if (!stageRef.current) return;
-    stageRef.current.style.setProperty("--rx", `${idleRX}deg`);
-    stageRef.current.style.setProperty("--ry", `${idleRY}deg`);
-  }, [idleRX, idleRY]);
-
-  useEffect(() => {
-    if (!slideRef.current) return;
     const ctx = gsap.context(() => {
       gsap.from(slideRef.current!.querySelectorAll("[data-reveal]"), {
-        y: 90,
+        y: 70,
         opacity: 0,
-        duration: 1.35,
+        duration: 1.25,
         ease: "power3.out",
-        stagger: 0.08,
-        scrollTrigger: { trigger: slideRef.current, start: "top 70%" },
+        stagger: 0.09,
+        scrollTrigger: { trigger: slideRef.current, start: "top 72%" },
       });
     });
     return () => ctx.revert();
   }, []);
 
-  const handleMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!stageRef.current) return;
-    const rect = stageRef.current.getBoundingClientRect();
-    const x = (e.clientX - rect.left) / rect.width;
-    const y = (e.clientY - rect.top) / rect.height;
-    const rx = (0.5 - y) * 20;
-    const ry = (x - 0.5) * 24;
-    if (rafRef.current) cancelAnimationFrame(rafRef.current);
-    rafRef.current = requestAnimationFrame(() => {
-      stageRef.current?.style.setProperty("--rx", `${rx}deg`);
-      stageRef.current?.style.setProperty("--ry", `${ry}deg`);
-    });
-  };
-
-  const handleLeave = () => {
-    if (!stageRef.current) return;
-    stageRef.current.style.setProperty("--rx", `${idleRX}deg`);
-    stageRef.current.style.setProperty("--ry", `${idleRY}deg`);
-  };
-
   return (
     <div
       ref={slideRef}
-      className="min-h-screen flex items-center py-16 md:py-20"
+      className="relative min-h-screen flex items-center overflow-hidden"
+      style={{ background: "var(--bone)" }}
     >
+      {/* Ghost project number — absolutely behind everything */}
       <div
-        ref={stageRef}
-        onMouseMove={handleMove}
-        onMouseLeave={handleLeave}
-        className="w-full"
-        style={
-          {
-            perspective: "1700px",
-            ["--rx" as never]: `${idleRX}deg`,
-            ["--ry" as never]: `${idleRY}deg`,
-          } as React.CSSProperties
-        }
-      >
-        <div
-          className="grid grid-cols-1 md:grid-cols-12 gap-10 md:gap-20 items-center"
-          style={{
-            transformStyle: "preserve-3d",
-            transform: "rotateX(var(--rx)) rotateY(var(--ry))",
-            transition: "transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1)",
-          }}
-        >
-          <div
-            className={`md:col-span-5 relative ${flipped ? "md:order-2" : ""}`}
-            style={{
-              transform: "translateZ(40px)",
-              transformStyle: "preserve-3d",
-            }}
-          >
-            <div
-              data-reveal
-              className="absolute font-display select-none pointer-events-none"
-              style={{
-                top: "-9rem",
-                left: "-1rem",
-                fontSize: "clamp(9rem, 17vw, 17rem)",
-                lineHeight: 1,
-                color: "var(--parchment)",
-                fontWeight: 300,
-                transform: "translateZ(-130px)",
-                opacity: 0.9,
-                zIndex: 0,
-              }}
-            >
-              {project.id}
-            </div>
-
-            <div className="relative" style={{ zIndex: 1 }}>
-              <div data-reveal className="flex items-center gap-3 mb-5">
-                <div className="divider-gold" />
-                <span
-                  className="text-[10px] uppercase tracking-[0.35em]"
-                  style={{ color: "var(--gold)" }}
-                >
-                  {project.year} · {project.location.split(",")[1]?.trim() ?? project.location}
-                </span>
-              </div>
-
-              <h3
-                data-reveal
-                className="font-display"
-                style={{
-                  fontSize: "clamp(2.4rem, 5.4vw, 4.6rem)",
-                  lineHeight: 0.95,
-                  color: "var(--espresso)",
-                  fontWeight: 300,
-                  transform: "translateZ(70px)",
-                }}
-              >
-                {project.title}
-                <br />
-                <em style={{ color: "var(--umber)" }}>{project.italicWord}</em>
-              </h3>
-
-              <p
-                data-reveal
-                className="mt-7 max-w-md text-sm"
-                style={{
-                  color: "var(--umber)",
-                  lineHeight: 1.85,
-                  transform: "translateZ(25px)",
-                }}
-              >
-                {project.description}
-              </p>
-
-              <div
-                data-reveal
-                className="mt-8 space-y-2"
-                style={{ transform: "translateZ(15px)" }}
-              >
-                <div
-                  className="text-[10px] uppercase tracking-[0.3em]"
-                  style={{ color: "var(--umber)", opacity: 0.55 }}
-                >
-                  Materials
-                </div>
-                <div
-                  className="text-xs"
-                  style={{ color: "var(--espresso)", lineHeight: 1.7 }}
-                >
-                  {project.materials}
-                </div>
-              </div>
-
-              <div
-                data-reveal
-                className="mt-10"
-                style={{ transform: "translateZ(40px)" }}
-              >
-                <a
-                  href="#"
-                  className="gold-link text-xs uppercase tracking-[0.25em] inline-flex items-center gap-3"
-                  style={{ color: "var(--espresso)" }}
-                >
-                  <span>Read the case study</span>
-                  <span style={{ color: "var(--gold)" }}>→</span>
-                </a>
-              </div>
-            </div>
-          </div>
-
-          <div
-            className={`md:col-span-7 ${flipped ? "md:order-1" : ""}`}
-            data-reveal
-            data-cursor
-            style={{ transform: "translateZ(60px)" }}
-          >
-            <ProjectImage project={project} indexInPage={indexInPage} total={total} />
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function ProjectImage({
-  project,
-  indexInPage,
-  total,
-}: {
-  project: Project;
-  indexInPage: number;
-  total: number;
-}) {
-  return (
-    <div
-      className="relative group overflow-hidden work-tile"
-      style={{
-        aspectRatio: "4/5",
-        boxShadow:
-          "0 40px 90px -30px rgba(30,23,18,0.45), 0 10px 30px -12px rgba(30,23,18,0.25)",
-      }}
-    >
-      <img
-        src={project.img}
-        alt={project.title}
-        className="w-full h-full object-cover transition-transform duration-[1300ms] ease-[cubic-bezier(0.22,0.61,0.36,1)] group-hover:scale-[1.07]"
-        loading="lazy"
-      />
-
-      <span className="gold-sweep" />
-
-      <span
-        className="pointer-events-none absolute inset-0 transition-opacity duration-500 opacity-0 group-hover:opacity-100"
-        style={{ boxShadow: "inset 0 0 0 1px rgba(201,169,110,0.55)" }}
-      />
-
-      <div
-        className="absolute inset-x-0 bottom-0 flex items-end justify-between p-6 md:p-8 opacity-0 translate-y-4 transition-all duration-500 group-hover:opacity-100 group-hover:translate-y-0"
+        className="absolute inset-y-0 flex items-center select-none pointer-events-none"
         style={{
-          background: "linear-gradient(to top, rgba(30,23,18,0.88), transparent 80%)",
+          [flipped ? "right" : "left"]: "3rem",
+          zIndex: 0,
         }}
       >
-        <div>
-          <div
-            className="text-[10px] uppercase tracking-[0.35em] mb-1.5"
-            style={{ color: "var(--gold)" }}
-          >
-            {project.location}
+        <span
+          className="font-display"
+          style={{
+            fontSize: "clamp(16rem, 26vw, 30rem)",
+            lineHeight: 1,
+            fontWeight: 300,
+            color: "var(--parchment)",
+            letterSpacing: "-0.04em",
+          }}
+        >
+          {project.id}
+        </span>
+      </div>
+
+      {/* Layout: text + image side by side, image bleeds to edge */}
+      <div
+        className={`relative w-full flex items-center ${flipped ? "flex-row-reverse" : ""} gap-0`}
+        style={{ zIndex: 1 }}
+      >
+        {/* Text column */}
+        <div
+          className={`flex-shrink-0 w-full md:w-[44%] px-8 md:px-16 py-20 relative`}
+          style={{ zIndex: 10 }}
+        >
+          <div data-reveal className="flex items-center gap-3 mb-6">
+            <div className="divider-gold" />
+            <span className="text-[10px] uppercase tracking-[0.35em]" style={{ color: "var(--gold)" }}>
+              {project.year} · {project.location.split(",")[1]?.trim() ?? project.location}
+            </span>
           </div>
-          <div
+
+          {/* Title — large, bleeds right into image on desktop */}
+          <h3
+            data-reveal
             className="font-display"
-            style={{ color: "var(--bone)", fontSize: "1.15rem", fontWeight: 300 }}
+            style={{
+              fontSize: "clamp(2.8rem, 5.8vw, 5.2rem)",
+              lineHeight: 0.93,
+              color: "var(--espresso)",
+              fontWeight: 300,
+              whiteSpace: "nowrap",
+            }}
           >
-            View the project
+            {project.title}
+            <br />
+            <em style={{ color: "var(--umber)" }}>{project.italicWord}</em>
+          </h3>
+
+          <p
+            data-reveal
+            className="mt-7 text-sm max-w-sm"
+            style={{ color: "var(--umber)", lineHeight: 1.85 }}
+          >
+            {project.description}
+          </p>
+
+          <div data-reveal className="mt-7 space-y-1.5">
+            <div
+              className="text-[10px] uppercase tracking-[0.3em]"
+              style={{ color: "var(--umber)", opacity: 0.5 }}
+            >
+              Materials
+            </div>
+            <div className="text-xs" style={{ color: "var(--espresso)", lineHeight: 1.7 }}>
+              {project.materials}
+            </div>
+          </div>
+
+          <div data-reveal className="mt-9">
+            <a
+              href="#"
+              className="gold-link text-xs uppercase tracking-[0.25em] inline-flex items-center gap-3"
+              style={{ color: "var(--espresso)" }}
+            >
+              <span>Read the case study</span>
+              <span style={{ color: "var(--gold)" }}>→</span>
+            </a>
           </div>
         </div>
+
+        {/* Image column — bleeds to page edge, overlaps text column via negative margin */}
         <div
-          className="font-display text-xs"
-          style={{ color: "rgba(250,247,242,0.55)", letterSpacing: "0.2em" }}
+          data-reveal
+          data-cursor
+          className={`hidden md:block flex-shrink-0 relative group overflow-hidden`}
+          style={{
+            width: "62%",
+            aspectRatio: "16/11",
+            marginLeft: flipped ? 0 : "-6%",
+            marginRight: flipped ? "-6%" : 0,
+            zIndex: 5,
+          }}
         >
-          {String(indexInPage).padStart(2, "0")} / {String(total).padStart(2, "0")}
+          <img
+            src={project.img}
+            alt={project.title}
+            className="w-full h-full object-cover transition-transform duration-[1300ms] ease-[cubic-bezier(0.22,0.61,0.36,1)] group-hover:scale-[1.07]"
+            loading="lazy"
+          />
+
+          {/* Gradient fade on inner edge — blends image into text/bg */}
+          <div
+            className="absolute inset-y-0 pointer-events-none"
+            style={{
+              [flipped ? "right" : "left"]: 0,
+              width: "160px",
+              background: `linear-gradient(to ${flipped ? "left" : "right"}, var(--bone), transparent)`,
+              zIndex: 2,
+            }}
+          />
+
+          {/* Gold sweep on hover */}
+          <span className="gold-sweep" style={{ zIndex: 3 }} />
+
+          {/* Gold border trace on hover */}
+          <span
+            className="pointer-events-none absolute inset-0 transition-opacity duration-500 opacity-0 group-hover:opacity-100"
+            style={{ boxShadow: "inset 0 0 0 1px rgba(201,169,110,0.5)", zIndex: 3 }}
+          />
+
+          {/* Bottom label — rises on hover */}
+          <div
+            className="absolute inset-x-0 bottom-0 flex items-end justify-between px-7 py-6 translate-y-2 opacity-0 transition-all duration-500 group-hover:translate-y-0 group-hover:opacity-100"
+            style={{
+              background: "linear-gradient(to top, rgba(30,23,18,0.82), transparent 80%)",
+              zIndex: 3,
+            }}
+          >
+            <div>
+              <div
+                className="text-[10px] uppercase tracking-[0.35em] mb-1"
+                style={{ color: "var(--gold)" }}
+              >
+                {project.location}
+              </div>
+              <div className="font-display" style={{ color: "var(--bone)", fontSize: "1.1rem", fontWeight: 300 }}>
+                View the project
+              </div>
+            </div>
+            <div
+              className="font-display text-xs"
+              style={{ color: "rgba(250,247,242,0.5)", letterSpacing: "0.2em" }}
+            >
+              {String(indexInPage).padStart(2, "0")} / {String(total).padStart(2, "0")}
+            </div>
+          </div>
+
+          {/* Top-left project id */}
+          <div
+            className="absolute top-5 left-5 font-display text-xs pointer-events-none"
+            style={{ color: "rgba(250,247,242,0.35)", letterSpacing: "0.15em", zIndex: 3 }}
+          >
+            {project.id}
+          </div>
+        </div>
+
+        {/* Mobile image — full width, no overlap */}
+        <div
+          data-reveal
+          data-cursor
+          className="md:hidden w-full relative group overflow-hidden mx-8"
+          style={{ aspectRatio: "4/3", marginTop: "2rem" }}
+        >
+          <img
+            src={project.img}
+            alt={project.title}
+            className="w-full h-full object-cover transition-transform duration-[1300ms] ease-[cubic-bezier(0.22,0.61,0.36,1)] group-hover:scale-[1.06]"
+            loading="lazy"
+          />
+          <span className="gold-sweep" />
         </div>
       </div>
 
+      {/* Thin bottom rule — visual slide separator */}
       <div
-        className="absolute top-4 left-4 font-display text-xs"
-        style={{ color: "rgba(250,247,242,0.35)", letterSpacing: "0.15em" }}
-      >
-        {project.id}
-      </div>
+        className="absolute bottom-0 left-8 right-8 h-px"
+        style={{ background: "var(--parchment)" }}
+      />
     </div>
   );
 }

@@ -20,17 +20,10 @@ export default function ProjectsHero() {
   return (
     <section
       ref={sectionRef}
-      className="pt-44 md:pt-52 pb-20 md:pb-24 px-8 md:px-14 overflow-hidden"
+      className="pt-32 md:pt-40 pb-20 md:pb-24 px-8 md:px-14 overflow-hidden"
       style={{ background: "var(--bone)" }}
     >
       <div className="max-w-6xl mx-auto">
-        <div className="ph-animate flex items-center gap-4 mb-10" style={{ opacity: 0 }}>
-          <div className="divider-gold" />
-          <span className="text-[10px] uppercase tracking-[0.3em]" style={{ color: "var(--gold)" }}>
-            Our Projects
-          </span>
-        </div>
-
         <h1
           className="ph-animate font-display text-[clamp(2.8rem,7vw,7rem)] leading-[1.02]"
           style={{ opacity: 0 }}

@@ -38,14 +38,23 @@ export default function MarqueeStrip() {
   return (
     <div
       className="overflow-hidden py-4 border-y"
-      style={{ borderColor: "rgba(201,169,110,0.2)", background: "var(--bone)" }}
+      style={{
+        borderColor: "rgba(201,169,110,0.2)",
+        background: "var(--bone)",
+      }}
     >
-      <div ref={trackRef} className="flex whitespace-nowrap will-change-transform">
+      <div
+        ref={trackRef}
+        className="flex whitespace-nowrap will-change-transform"
+      >
         {items.map((w, i) => (
           <span
             key={i}
             className="inline-block px-6 text-xs uppercase tracking-[0.3em]"
-            style={{ color: w === "·" ? "var(--gold)" : "var(--umber)", fontWeight: 300 }}
+            style={{
+              color: w === "·" ? "var(--gold)" : "var(--umber)",
+              fontWeight: 300,
+            }}
           >
             {w}
           </span>
